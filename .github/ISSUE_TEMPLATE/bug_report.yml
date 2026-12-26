@@ -1,0 +1,50 @@
+name: Bug report
+description: Something did not build, run or behave as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Before you start, please check the **Common errors** section of the README.
+        Never paste personal paths or usernames you want to keep private.
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you run Trimline?
+      options:
+        - Downloaded the Windows .zip
+        - Downloaded the Linux .tar.gz
+        - Built from source on Windows
+        - Built from source on Linux
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: Windows 11 23H2, Ubuntu 24.04 ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Output of `trimline --version` (or the commit you built)
+  - type: textarea
+    id: command
+    attributes:
+      label: What did you run or click?
+      placeholder: "trimline clean --list"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Full error text
+      description: For build problems, paste the last 30 lines of the `cargo` output.
+      render: shell

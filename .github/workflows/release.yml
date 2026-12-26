@@ -1,0 +1,87 @@
+name: Release
+
+# Builds the Windows and Linux binaries.
+#   * Push a tag such as v0.1.0 to build them AND publish a GitHub Release.
+#   * Or run it by hand from the Actions tab to build them as downloadable artifacts only.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: trimline-windows-x86_64
+            bin: trimline.exe
+          - os: ubuntu-22.04 # older glibc, so the binary runs on more Linux systems
+            asset: trimline-linux-x86_64
+            bin: trimline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build (Windows, C runtime linked in, so no Visual C++ redistributable is needed)
+        if: runner.os == 'Windows'
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --release --locked
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: cargo build --release --locked
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/${{ matrix.asset }} | Out-Null
+          Copy-Item target/release/${{ matrix.bin }}, LICENSE, README.md dist/${{ matrix.asset }}/
+          Compress-Archive -Path dist/${{ matrix.asset }}/* -DestinationPath dist/${{ matrix.asset }}.zip
+          $hash = (Get-FileHash dist/${{ matrix.asset }}.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  ${{ matrix.asset }}.zip" | Out-File -Encoding ascii dist/${{ matrix.asset }}.zip.sha256
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist/${{ matrix.asset }}
+          cp target/release/${{ matrix.bin }} LICENSE README.md dist/${{ matrix.asset }}/
+          tar -C dist -czf dist/${{ matrix.asset }}.tar.gz ${{ matrix.asset }}
+          cd dist && sha256sum ${{ matrix.asset }}.tar.gz > ${{ matrix.asset }}.tar.gz.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

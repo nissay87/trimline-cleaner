@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Trimline</title>
+  <desc id="d">Trimline. See every change before it happens.</desc>
+  <rect width="1280" height="320" rx="18" fill="#F4F6F8"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="17.5" fill="none" stroke="#D5DAE1"/>
+  <!-- crop marks -->
+  <g stroke="#5B6779" stroke-width="2" stroke-linecap="square" opacity="0.8">
+    <path d="M40 64V40H64"/><path d="M1240 64V40H1216"/>
+    <path d="M40 256V280H64"/><path d="M1240 256V280H1216"/>
+  </g>
+  <!-- wordmark -->
+  <text x="96" y="168" font-family="'Segoe UI', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="112" font-weight="800" letter-spacing="-3" fill="#101827">Trimline</text>
+  <!-- the trim line -->
+  <line x1="96" y1="204" x2="1184" y2="204" stroke="#D1206F" stroke-width="3" stroke-dasharray="12 9" stroke-linecap="round"/>
+  <circle cx="96" cy="204" r="6" fill="#D1206F"/>
+  <circle cx="1184" cy="204" r="6" fill="#D1206F"/>
+  <text x="96" y="252" font-family="'Segoe UI', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#5B6779">See every change before it happens.</text>
+</svg>
