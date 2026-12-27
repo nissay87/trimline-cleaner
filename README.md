@@ -235,6 +235,12 @@ The item writes to machine-wide locations. Rerun from an Administrator terminal.
 </details>
 
 <details>
+<summary>On Windows, <code>trimline.exe</code> opens only a black console and no window</summary>
+
+The window could not start with your graphics driver. Trimline tries OpenGL first and then DirectX/Vulkan, and prints which one it is using. Force one with `trimline.exe gui --renderer glow` or `trimline.exe gui --renderer wgpu` (or set `TRIMLINE_RENDERER`). Update your graphics driver, and note that virtual machines without 3D acceleration often cannot open it. The command line still works. If nothing helps, open an issue with the console text.
+</details>
+
+<details>
 <summary><code>... is only available on Windows</code></summary>
 
 You are on Linux. Registry, `powercfg`, PowerShell and Task Scheduler do not exist there, so those tools stop cleanly.
@@ -276,7 +282,7 @@ Every command is a preview unless you pass `--yes`. Add `--json` for machine-rea
 
 | Command | Purpose |
 | --- | --- |
-| `gui` | Open the window (default with no command) |
+| `gui [--renderer glow\|wgpu]` | Open the window (default with no command) |
 | `list` | List the 25 tweaks and their state |
 | `preview <ids>` / `apply <ids> --yes` / `revert <ids>` | Show, apply, undo tweaks |
 | `debloat [pkg] [--restore] [--installed] [--all-users] [--yes]` | List, remove, restore apps |

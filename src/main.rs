@@ -31,7 +31,12 @@ struct Common {
 #[derive(Subcommand)]
 enum Cmd {
     /// Open the graphical app (default)
-    Gui,
+    /// Open the window
+    Gui {
+        /// Graphics backend: glow (OpenGL) or wgpu (DirectX/Vulkan). Default tries glow, then wgpu.
+        #[arg(long)]
+        renderer: Option<String>,
+    },
     /// List tweaks and whether each is applied
     List {
         #[arg(long)]
@@ -224,7 +229,7 @@ fn main() {
     }));
     let cli = Cli::parse();
     let json = cli.json;
-    let code = match run(cli.command.unwrap_or(Cmd::Gui), json) {
+    let code = match run(cli.command.unwrap_or(Cmd::Gui { renderer: None }), json) {
         Ok(()) => 0,
         Err(e) => {
             if json {
@@ -256,13 +261,14 @@ fn days(d: u64) -> Duration {
 
 fn run(cmd: Cmd, as_json: bool) -> trimline::Result<()> {
     match cmd {
-        Cmd::Gui => {
+        Cmd::Gui { renderer } => {
             #[cfg(feature = "gui")]
             {
-                return trimline::gui::run();
+                return trimline::gui::run(renderer.as_deref());
             }
             #[cfg(not(feature = "gui"))]
             {
+                let _ = renderer;
                 return Err(trimline::Error::new("this build has no GUI; rebuild with the `gui` feature"));
             }
         }

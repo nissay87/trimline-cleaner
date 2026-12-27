@@ -204,23 +204,44 @@ pub struct App {
     log: Vec<String>,
 }
 
-pub fn run() -> crate::Result<()> {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1120.0, 740.0])
-            .with_min_inner_size([820.0, 540.0])
-            .with_title("Trimline"),
-        ..Default::default()
+pub fn run(renderer: Option<&str>) -> crate::Result<()> {
+    let wanted = renderer.map(str::to_string).or_else(|| std::env::var("TRIMLINE_RENDERER").ok());
+    let order: Vec<(&str, eframe::Renderer)> = match wanted.as_deref().map(str::to_ascii_lowercase).as_deref() {
+        Some("glow") | Some("opengl") => vec![("OpenGL", eframe::Renderer::Glow)],
+        Some("wgpu") => vec![("DirectX/Vulkan", eframe::Renderer::Wgpu)],
+        Some(other) => return Err(crate::Error::new(format!("unknown renderer '{other}' (use glow or wgpu)"))),
+        None => vec![("OpenGL", eframe::Renderer::Glow), ("DirectX/Vulkan", eframe::Renderer::Wgpu)],
     };
-    eframe::run_native(
-        "Trimline",
-        options,
-        Box::new(|cc| {
-            cc.egui_ctx.set_visuals(egui::Visuals::dark());
-            Ok(Box::new(App::new()))
-        }),
-    )
-    .map_err(|e| crate::Error::new(e.to_string()))
+    let mut last = String::new();
+    for (label, kind) in order {
+        eprintln!("Trimline: opening the window using {label} ...");
+        let options = eframe::NativeOptions {
+            viewport: egui::ViewportBuilder::default()
+                .with_inner_size([1120.0, 740.0])
+                .with_min_inner_size([820.0, 540.0])
+                .with_title("Trimline"),
+            renderer: kind,
+            ..Default::default()
+        };
+        let result = eframe::run_native(
+            "Trimline",
+            options,
+            Box::new(|cc| {
+                cc.egui_ctx.set_visuals(egui::Visuals::dark());
+                Ok(Box::new(App::new()))
+            }),
+        );
+        match result {
+            Ok(()) => return Ok(()),
+            Err(e) => {
+                eprintln!("Trimline: {label} failed: {e}");
+                last = e.to_string();
+            }
+        }
+    }
+    Err(crate::Error::new(format!(
+        "could not open a window ({last}). Update your graphics driver, or use the command line (see `trimline --help`)."
+    )))
 }
 
 pub(crate) fn home_dir() -> String {
